@@ -1,0 +1,90 @@
+# EMSC Election Plan activities tracking, management and reporting system
+# Version: 2
+# Draft: 2
+
+models:
+
+  #
+  # Users Personal Bio
+  # make this store many bio per user_id as the officer assigned changes
+  # for HR records and references
+  # insert new when e.g. (user_id, firstname, lastname, email) composite changes???
+  #
+  UserPersonalBio:
+    user_id: id foreign
+    firstname: string index nullable
+    lastname: string index nullable
+    email: string index nullable
+    whatsapp_no: string index nullable
+    phone: string index nullable
+    dob: date nullable
+    address: string index nullable
+    photo: string index nullable
+
+  # Registration Area Model
+  # needed as locations for RATechs
+  Ra:
+    name: string index
+    code: string index
+    state_id: id foreign
+    lga_id: id foreign
+    relationships:
+      morphMany: User, Iactivity, IactivityTmp
+
+  #
+  # INEC Source data model
+  #
+  Delimitation:
+    state: string index
+    state_id: id foreign
+    lga: string index
+    lga_id: id foreign
+    # ra_id: id foreign # we may need to enable this in the future when the process of update is clearer
+    reg_area_name: string index
+    poll_unit_name: string:500 index
+    delimitation_code: string index # state_code-lga_code-ra_code-pu_code
+    voters: unsignedInteger index
+    in_idp_camp: boolean index default:0
+    in_difficult_terrain: boolean index default:0
+
+  #
+  # Hods remarks
+  # Required for validation - maps to aggregate activity report for state per activity
+  # HoD for state can edit/update
+  #
+  HodsRemarks:
+    state_id: id foreign
+    activity_id: id foreign
+    user_id: id foreign
+    remarks: text nullable
+
+  #
+  # We need a holding bay for field data captures (iactivities & ikpis) that require review before moving into main reports
+  # We will also need to manually modify State and Lga Models relationships to morphMany: IactivityTmp
+  #
+  IactivityTmp:
+    election_id: id foreign
+    zone_id: id foreign  # we dont need this because we can easily get this from the activity_id table. we may take this off in the future
+    activity_id: id foreign
+    user_id: id foreign
+    remarks: text nullable
+    # location: nullableMorphs # index - index on morphs generated error: Call to a member function index() on null
+    # this will create 2 columns: location_id and location_type
+    # morphs relationship and column done in relationship
+    # see example: https://github.com/laravel-shift/blueprint/blob/master/tests/fixtures/drafts/polymorphic-relationships.yaml
+    # *** remember to update migration morphs to nullableMorphs before migration ***
+    relationships:
+      hasMany: IkpiTmp
+      morphTo: iactivitytmpable
+
+  IkpiTmp:
+    iactivity_tmp_id: id foreign
+    indicator_id: id foreign
+    score: string:500 index # for future compatibility where KPIs may be non-numeric/descriptive we use text storage
+    # to enable upsert for already existing records, eloquent/mysql requires these columns to be unique
+    # https://laravel.com/docs/11.x/eloquent#upserts
+    indexes:
+      - unique: iactivity_tmp_id, indicator_id
+
+
+seeder: UserPersonalBio, Ra, HodsRemarks, IactivityTmp, IkpiTmp

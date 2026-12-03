@@ -1,0 +1,166 @@
+# EMSC Election Plan activities tracking, management and reporting system
+# Version: 2
+#
+
+models:
+
+  # We need to modify the standard User model
+  # to match our Application requirements
+  # It is very messy to overwrite the User model
+  # the best way to alter the user model will be manually
+  User:
+    name: string index
+    email: string unique
+    email_verified_at: timestamp nullable
+    phone: string unique nullable # we dont have phone for some people. Every MySQL NULL is unique
+    designation: string nullable # we may use spatie roles instead of this.
+    department: string nullable
+    password: string
+    # remember_token
+    relationships:
+      morphTo: userable
+
+    # after blueprint modify the User migration to include following from default definition
+    # rememberToken() column
+    # - password_reset_tokens table
+    # - sessions table
+    # and reverse migration update
+    # also check to see that all parameters, casting and functions are updated in User Model
+
+  #
+  # EOSC Parameters
+  # Setting and Definitions
+  #
+  Election:
+    title: string unique index
+    election_type_id: id foreign
+    election_date: date index
+    status: boolean index default:1
+    relationships:
+      hasMany: Zone
+      # belongsTo: ElectionType # columns with "id foreign" or "id for relational column name" already implies belongsTo.
+
+  ElectionType:
+    title: string unique index
+    # added description, we might need a short description for clarity/knowledge
+    description: string index nullable
+    relationships:
+      hasMany: ElectionTypeIndicator
+
+  Zone:
+    title: string unique index
+    description: string index nullable
+    relationships:
+      hasMany: Activity
+
+  Activity:
+    title: string unique index
+    zone_id: id foreign
+    remarks: string index nullable
+    status: boolean index default:1
+    relationships:
+      hasMany: Indicator
+
+  Indicator:
+    title: string unique index
+    activity_id: id foreigh
+    remarks: string index nullable
+    metric_id: id
+    status: boolean index default:1
+
+  Metric:
+    title: string unique index
+    description: string index nullable
+
+  # associate activity indicators (KPIs) with election type
+  # to enable selective indicators (KPIs) relevance for different election types
+  ElectionTypeIndicator:
+    election_type_id: id foreign
+    indicator_id: id foreign
+    status: boolean index default:1
+
+  #
+  # Userable locations
+  #
+  Headquarter:
+    name: string unique index
+    relationships:
+      morphMany: User
+
+  Geozone:
+    name: string unique index
+    relationships:
+      hasMany: State
+      morphMany: User
+
+  State:
+    name: string unique index
+    geozone_id: id
+    pop2022: unsignedInteger
+    relationships:
+      hasMany: Lga
+      morphMany: User, Iactivity, IactivityTmp
+
+  # lga name not unique in NG. but in states
+  # how do we specifiy multiple unique (composite index)
+  Lga:
+    name: string index
+    state_id: id foreign
+    indexes:
+      - unique: name, state_id
+    relationships:
+      morphMany: User, Iactivity, IactivityTmp
+
+  #
+  # Data Capture Models
+  #
+  # following models stores data capture/submissions for all activities and scored kpis
+  # an activity has a 1-1 polymorphic relationship to locations: HQ, State, LGA, RA, PU etc
+  # for now HQ, State and LGA seems valid
+  # column type for this could be morphs() or nullableMorphs()
+  # let us use nullableMorphs(), so that we can default null values to HQ which need no model
+
+  # concerns: if the reporting user already has location properties,
+  # do we need to capture it again in Iactivity?
+  # how handle: when proxy capture e.g by DOs
+  # Plus some activity kpis are specifically tied to location e.g. LGA in Amber zone
+  Iactivity:
+    election_id: id foreign
+    zone_id: id foreign  # we dont need this because we can easily get this from the activity_id table. we may take this off in the future
+    activity_id: id foreign
+    user_id: id foreign
+    remarks: text nullable
+    # location => iactivityable: nullableMorphs # index - index on morphs generated error: Call to a member function index() on null
+    # this will create 2 columns: location_id and location_type
+    # morphs relationship and column done in relationship
+    # see example: https://github.com/laravel-shift/blueprint/blob/master/tests/fixtures/drafts/polymorphic-relationships.yaml
+    # remember to update migration morphs to nullableMorphs before migration
+    relationships:
+      hasMany: Ikpi
+      morphTo: iactivityable
+
+  Ikpi:
+    iactivity_id: id foreign
+    indicator_id: id foreign
+    score: string:500 index # for future compatibility where KPIs may be non-numeric/descriptive we use text storage
+    # to enable upsert for already existing records, eloquent/mysql requires these columns to be unique
+    # https://laravel.com/docs/11.x/eloquent#upserts
+    indexes:
+      - unique: iactivity_id, indicator_id
+
+  #
+  # Auxiliary Models for general stats
+  #
+  PuStat:
+    state: string index
+    state_id: id foreign
+    lga_id: id foreign
+    geozone: string index
+    avg_pop_2022: double
+    ras: unsignedInteger index
+    pus: unsignedInteger index
+    delimitation: unsignedInteger index
+    voters: unsignedInteger index
+
+
+seeder: User, Election, ElectionType, Zone, Activity, Indicator, Metric, State, Lga, Iactivity, Ikpi

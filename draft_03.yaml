@@ -1,0 +1,16 @@
+# EMSC Election Plan activities tracking, management and reporting system
+# Version: 3
+# Draft: 3
+
+models:
+
+  #CT_DASS Integratiom
+  CtDassIkpi:
+    election_id: id foreign
+    activity_id: id foreign
+    indicator_id: id foreign
+    ct_dass_def: string index
+    ra_code: string foreign
+    score: string:500 index
+
+seeder: CtDassIkpi

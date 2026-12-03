@@ -1,0 +1,28 @@
+# EMSC Election Plan activities tracking, management and reporting system
+# Version: 4
+# Draft: 4
+
+models:
+  
+  # define senatorial district model
+  SenatorialDistrict:
+    name: string index
+    code: string unique
+    state_id: id foreign
+    collation_center: string index
+    
+  # define federal constituency model
+  FederalConstituency:
+    name: string index
+    code: string unique
+    state_id: id foreign
+    collation_center: string index
+
+  # define the state constituency model
+  StateConstituency:
+    name: string index
+    code: string unique
+    state_id: id foreign
+    collation_center: string index
+
+seeders: SenatorialDistrict, FederalConstituency, StateConstituency

@@ -1,0 +1,42 @@
+created:
+    - database/factories/SenatorialDistrictFactory.php
+    - database/factories/FederalConstituencyFactory.php
+    - database/factories/StateConstituencyFactory.php
+    - database/migrations/2024_11_14_115936_create_senatorial_districts_table.php
+    - database/migrations/2024_11_14_115937_create_federal_constituencies_table.php
+    - database/migrations/2024_11_14_115938_create_state_constituencies_table.php
+    - app/Models/SenatorialDistrict.php
+    - app/Models/FederalConstituency.php
+    - app/Models/StateConstituency.php
+    - database/seeders/SenatorialDistrictSeeder.php
+    - database/seeders/FederalConstituencySeeder.php
+    - database/seeders/StateConstituencySeeder.php
+models:
+    Activity: { title: string, zone_id: 'biginteger unsigned', remarks: 'string nullable', status: 'boolean default:1' }
+    CtDassIkpi: { election_id: 'biginteger unsigned', activity_id: 'biginteger unsigned', indicator_id: 'biginteger unsigned', ct_dass_def: string, ra_code: string, score: 'string:500' }
+    Delimitation: { state: string, state_id: 'biginteger unsigned', lga: string, lga_id: 'biginteger unsigned', reg_area_name: string, poll_unit_name: 'string:500', delimitation_code: string, voters: 'integer unsigned', in_idp_camp: boolean, in_difficult_terrain: boolean }
+    Dummy: {  }
+    Election: { title: string, election_type_id: 'biginteger unsigned', election_date: date, electionable_type: 'string nullable', electionable_id: 'biginteger unsigned nullable', status: 'boolean default:1' }
+    ElectionType: { title: string, description: 'string nullable' }
+    ElectionTypeIndicator: { election_type_id: 'biginteger unsigned', indicator_id: 'biginteger unsigned', status: 'boolean default:1' }
+    Geozone: { name: string }
+    Headquarter: { name: string }
+    HodsRemarks: { state_id: 'biginteger unsigned', activity_id: 'biginteger unsigned', user_id: 'biginteger unsigned', remarks: 'text nullable' }
+    Iactivity: { election_id: 'biginteger unsigned', zone_id: 'biginteger unsigned', activity_id: 'biginteger unsigned', user_id: 'biginteger unsigned', remarks: 'text nullable', iactivityable_type: 'string nullable', iactivityable_id: 'biginteger unsigned nullable' }
+    IactivityTmp: { election_id: 'biginteger unsigned', zone_id: 'biginteger unsigned', activity_id: 'biginteger unsigned', user_id: 'biginteger unsigned', remarks: 'text nullable', iactivitytmpable_type: 'string nullable', iactivitytmpable_id: 'biginteger unsigned nullable' }
+    Ikpi: { iactivity_id: 'biginteger unsigned', indicator_id: 'biginteger unsigned', score: 'string:500' }
+    IkpiTmp: { iactivity_tmp_id: 'biginteger unsigned', indicator_id: 'biginteger unsigned', score: 'string:500' }
+    Indicator: { title: string, activity_id: 'biginteger unsigned', remarks: 'string nullable', metric_id: 'biginteger unsigned', status: 'boolean default:1' }
+    Lga: { name: string, state_id: 'biginteger unsigned' }
+    Metric: { title: string, description: 'string nullable' }
+    Permission: { name: string, guard_name: string }
+    PuStat: { state: string, state_id: 'biginteger unsigned', lga_id: 'biginteger unsigned', geozone: string, natcom_zone_id: 'integer unsigned', avg_pop_2022: double, ras: 'integer unsigned', pus: 'integer unsigned', puc: 'integer unsigned', zpu: 'integer unsigned', pu_ge_750: 'integer unsigned', voters: 'integer unsigned' }
+    Ra: { name: string, code: string, state_id: 'biginteger unsigned', lga_id: 'biginteger unsigned' }
+    Role: { name: string, guard_name: string }
+    State: { name: string, geozone_id: 'biginteger unsigned', pop2022: 'integer unsigned' }
+    User: { name: string, email: string, email_verified_at: 'timestamp nullable', phone: 'string nullable', designation: 'string nullable', department: 'string nullable', password: string, remember_token: 'string:100 nullable', userable_type: 'string nullable', userable_id: 'biginteger unsigned nullable' }
+    UserPersonalBio: { user_id: 'biginteger unsigned', firstname: 'string nullable', lastname: 'string nullable', email: 'string nullable', whatsapp_no: 'string nullable', phone: 'string nullable', dob: 'date nullable', address: 'string nullable', photo: 'string nullable' }
+    Zone: { title: string, description: 'string nullable' }
+    SenatorialDistrict: { name: 'string index', code: 'string unique', state_id: 'id foreign', collation_center: 'string index' }
+    FederalConstituency: { name: 'string index', code: 'string unique', state_id: 'id foreign', collation_center: 'string index' }
+    StateConstituency: { name: 'string index', code: 'string unique', state_id: 'id foreign', collation_center: 'string index' }
